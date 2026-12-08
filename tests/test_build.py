@@ -21,6 +21,23 @@ def test_youtube_html(app, status, warning, file_regression):
 
 
 @pytest.mark.sphinx(testroot="video")
+def test_responsive_youtube_alignment(app):
+    """Align the responsive wrapper that positions the iframe."""
+    app.builder.build_all()
+    page = (app.outdir / "youtube.html").read_text(encoding="utf8")
+    html = BeautifulSoup(page, "html.parser")
+    for align in ("center", "right"):
+        wrapper = html.select_one(f".video_wrapper.align-{align}")
+        style = dict(item.split(": ") for item in wrapper["style"].split("; "))
+        assert style["width"] == "80%"
+        assert style["margin-left"] == "auto"
+        if align == "center":
+            assert style["margin-right"] == "auto"
+        else:
+            assert "margin-right" not in style
+
+
+@pytest.mark.sphinx(testroot="video")
 def test_vimeo_html(app, status, warning, file_regression):
     """Test a vimeo video in html build."""
     app.builder.build_all()

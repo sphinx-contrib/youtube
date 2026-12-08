@@ -146,6 +146,11 @@ def visit_video_node_html(self, node, platform_url_privacy=None, additional_attr
             "width": "%d%s" % width,
             "position": "relative",
         }
+        # The absolutely positioned iframe follows the wrapper's position.
+        if node["align"] in ("center", "right"):
+            div_style["margin-left"] = "auto"
+        if node["align"] == "center":
+            div_style["margin-right"] = "auto"
         style = {
             "position": "absolute",
             "top": "0",
